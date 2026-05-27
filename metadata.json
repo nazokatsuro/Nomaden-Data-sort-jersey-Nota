@@ -1,0 +1,8 @@
+{
+  "name": "Nomaden Data sort jersey \u0026 Nota",
+  "description": "Aplikasi konversi data pesanan jersey dan jaket ke tabel cetak SPK PDF per ukuran dan ekspor dokumen Excel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
