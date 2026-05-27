@@ -36,9 +36,9 @@ import { InvoiceData, InvoiceItem } from "../types";
 // Constant Defaults
 const DEFAULT_SHOP_INFO = {
   vendorName: "NOMADEN APPAREL",
-  vendorAddress: "Jl. Terusan Buah Batu No.78, Kujangsari, Bandung, Jawa Barat 40287",
-  vendorPhone: "+62 812-1422-9901",
-  vendorInstagram: "@nomaden.apparel",
+  vendorAddress: "Komp.Taman Bunga, Sukamukti, Kec. Katapang, Kabupaten Bandung, Jawa Barat 40921",
+  vendorPhone: "0851-6666-4161",
+  vendorInstagram: "nomadenapparel",
   vendorWebsite: "www.nomadenapparel.com"
 };
 
