@@ -89,7 +89,9 @@ export function parseLocalJerseyText(rawText: string): PlayerJersey[] {
       { regex: /(lengan\s*panjang|panjang|pjg)/i, value: "Lengan Panjang" },
       { regex: /(lengan\s*pendek|pendek|pdk)/i, value: "Lengan Pendek" },
       { regex: /(goalkeeper|goolkeeper|keeper|kiper|gk|gpr|gkp)/i, value: "Kiper" },
-      { regex: /(celana|cln)/i, value: "Celana" }
+      { regex: /(celana|cln)/i, value: "Celana" },
+      { regex: /(dewasa\s*slim|slimfit|slim\s*fit|slim)/i, value: "Dewasa Slim" },
+      { regex: /(tunik)/i, value: "Tunik" }
     ];
 
     const foundNotes: string[] = [];
@@ -117,18 +119,43 @@ export function parseLocalJerseyText(rawText: string): PlayerJersey[] {
       cleanLine = cleanLine.replace(/\(([\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)\)/, "").trim();
     }
 
-    // D. Parenthesis Size Extraction
+    // D0. Child Sizes Extraction (XS Anak, S Anak, M Anak, L Anak, XL Anak, XXL/2XL Anak)
     let sizeFound = false;
-    const parenthesizedSizeMatch = cleanLine.match(/\((\d+XL|XS|S|M|L|XL|XXL|3XL|4XL|5XL|6XL|7XL|XXXL)\)/i);
-    if (parenthesizedSizeMatch) {
-      detectedSize = parenthesizedSizeMatch[1].toUpperCase();
-      cleanLine = cleanLine.replace(/\((\d+XL|XS|S|M|L|XL|XXL|3XL|4XL|5XL|6XL|7XL|XXXL)\)/i, "").trim();
+    const childSizeBracesRegex = /\(\s*(XS|S|M|L|XL|2XL|XXL)\s*(?:anak|ank)\s*\)/i;
+    const childSizeBracesMatch = cleanLine.match(childSizeBracesRegex);
+    if (childSizeBracesMatch) {
+      let sz = childSizeBracesMatch[1].toUpperCase();
+      if (sz === "2XL") sz = "XXL";
+      detectedSize = sz + " Anak";
+      cleanLine = cleanLine.replace(childSizeBracesRegex, "").trim();
       sizeFound = true;
+    }
+
+    if (!sizeFound) {
+      const childSizeFlatRegex = /(?:ukuran|size|sz)?\s*(?:[:\-]\s*)?\b(XS|S|M|L|XL|2XL|XXL)\s*[,.:\-]?\s*(?:anak|ank)\b/i;
+      const childSizeFlatMatch = cleanLine.match(childSizeFlatRegex);
+      if (childSizeFlatMatch) {
+        let sz = childSizeFlatMatch[1].toUpperCase();
+        if (sz === "2XL") sz = "XXL";
+        detectedSize = sz + " Anak";
+        cleanLine = cleanLine.replace(childSizeFlatRegex, "").trim();
+        sizeFound = true;
+      }
+    }
+
+    // D. Parenthesis Size Extraction
+    if (!sizeFound) {
+      const parenthesizedSizeMatch = cleanLine.match(/\((\d+XL|XS|S|M|L|XL|XXL|3XL|4XL|5XL|6XL|7XL|XXXL)\)/i);
+      if (parenthesizedSizeMatch) {
+        detectedSize = parenthesizedSizeMatch[1].toUpperCase();
+        cleanLine = cleanLine.replace(/\((\d+XL|XS|S|M|L|XL|XXL|3XL|4XL|5XL|6XL|7XL|XXXL)\)/i, "").trim();
+        sizeFound = true;
+      }
     }
 
     // E. Number Prefix Extraction
     if (detectedNumber === "-") {
-      const numberPrefixRegex = /(?:no\.?|nomor|no\s+punggung|#|nopung|no\s*pung(?:gung)?|no\.?pung)\s*[:\-]?\s*([\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)/i;
+      const numberPrefixRegex = /(?:no\.?|nomor|no\s+punggung|nopung|no\s*pung(?:gung)?|no\.?pung|nmr\s*pg\.?|no\s*pg\.?|nmr\s*pgg\.?|nmr\s*punggung|np\.?|n\.?p\.?|#)\s*[\s:\-.,]*\s*([\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)/i;
       const numberPrefixMatch = cleanLine.match(numberPrefixRegex);
       if (numberPrefixMatch) {
         detectedNumber = numberPrefixMatch[1];
@@ -183,7 +210,7 @@ export function parseLocalJerseyText(rawText: string): PlayerJersey[] {
     }
 
     // Post-extraction clean up of leftover standalone noise keywords anywhere in the line text
-    cleanLine = cleanLine.replace(/\b(sz|size|ukuran|nopung|nopunggung|no\.?\s*pung(?:gung)?|no\.?pung|nomor|no\s*punggung|no)\b(?:\s*[:\-]+)?/gi, "").trim();
+    cleanLine = cleanLine.replace(/\b(sz|size|ukuran|nopung|nopunggung|no\.?\s*pung(?:gung)?|no\.?pung|nomor|no\s*punggung|no|nmr\s*pg|no\s*pg|nmr\s*pgg|nmr\s*punggung|np|n\.p)\b(?:\s*[:\-.]+)?/gi, "").trim();
 
     // I. Cleanup leftover delimiters, stray dashes/parentheses/colons/pipes at start or end only to preserve internal symbols
     let finalName = cleanLine
@@ -205,7 +232,8 @@ export function parseLocalJerseyText(rawText: string): PlayerJersey[] {
       const noiseWords = [
         "SZ", "SIZE", "UKURAN", "NOPUNG", "NOPUNGGUNG", "NO.PUNG", "NOPUNG", 
         "KIPER", "KEEPER", "PANJANG", "PENDEK", "TANPA", "NAMA", "TANPA_NAMA",
-        "NO", "NOMOR", "PUNGGUNG", "PUNG"
+        "NO", "NOMOR", "PUNGGUNG", "PUNG", "NMR", "PG", "PGG", "NP", "N.P",
+        "DEWASA", "SLIM", "SLIMFIT", "TUNIK"
       ];
       if (standardSizes.includes(wordUpper)) return false;
       if (/^\d+XL$/i.test(word)) return false;
@@ -235,20 +263,26 @@ export function parseLocalJerseyText(rawText: string): PlayerJersey[] {
 export const SIZE_ORDER: Record<string, number> = {
   "CHILDREN": 0,
   "ANAK": 0,
-  "XS": 1,
-  "S": 2,
-  "M": 3,
-  "L": 4,
-  "XL": 5,
-  "XXL": 6,
-  "3XL": 7,
-  "4XL": 8,
-  "5XL": 9,
-  "6XL": 10,
-  "7XL": 11,
-  "8XL": 12,
-  "9XL": 13,
-  "10XL": 14,
+  "XS ANAK": 1,
+  "S ANAK": 2,
+  "M ANAK": 3,
+  "L ANAK": 4,
+  "XL ANAK": 5,
+  "XXL ANAK": 6,
+  "XS": 7,
+  "S": 8,
+  "M": 9,
+  "L": 10,
+  "XL": 11,
+  "XXL": 12,
+  "3XL": 13,
+  "4XL": 14,
+  "5XL": 15,
+  "6XL": 16,
+  "7XL": 17,
+  "8XL": 18,
+  "9XL": 19,
+  "10XL": 20,
   "LAINNYA": 99
 };
 
@@ -261,7 +295,7 @@ export function getSizeRank(size: string): number {
   const matchPrefix = clean.match(/^(\d+)XL$/);
   if (matchPrefix) {
     const xCount = parseInt(matchPrefix[1]);
-    return 5 + xCount; 
+    return 11 + xCount; 
   }
   return 90;
 }

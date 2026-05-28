@@ -102,6 +102,27 @@ export default function App() {
       .map(([num]) => num);
   }, [duplicateNumbersMap]);
 
+  // Dynamic active sizes based on sizes actually parsed or entered in input jerseys
+  const activeSizes = useMemo(() => {
+    if (jerseys.length === 0) {
+      return [...JERSEY_SIZES];
+    }
+    const uniqueSizes = Array.from(new Set(jerseys.map(j => j.size.trim().toUpperCase()))) as string[];
+    const mapped: string[] = uniqueSizes.map(sz => {
+      const match = JERSEY_SIZES.find(jsz => jsz.toUpperCase() === sz);
+      return match ? String(match) : sz;
+    });
+    mapped.sort((a, b) => getSizeRank(a) - getSizeRank(b));
+    return mapped;
+  }, [jerseys]);
+
+  // Adjust filter fallback if the filtered size disappears
+  useEffect(() => {
+    if (selectedFilter !== "ALL" && !activeSizes.includes(selectedFilter)) {
+      setSelectedFilter("ALL");
+    }
+  }, [activeSizes, selectedFilter]);
+
   // Handle PDF SPK Document download
   const handleDownloadPdf = async () => {
     setIsDownloadingPdf(true);
@@ -850,11 +871,11 @@ export default function App() {
                   <select
                     id="select-filter"
                     value={selectedFilter}
-                    onChange={(e) => setSelectedFilter(e.target.value as JerseyFilter)}
+                    onChange={(e) => setSelectedFilter(e.target.value as any)}
                     className="w-full text-xs p-1.5 border border-zinc-200 bg-white hover:border-zinc-300 rounded-lg text-zinc-700 font-semibold focus:ring-1 focus:ring-emerald-500 focus:outline-none cursor-pointer"
                   >
                     <option value="ALL">Semua Ukuran</option>
-                    {JERSEY_SIZES.map(sz => (
+                    {activeSizes.map(sz => (
                       <option key={sz} value={sz}>Ukuran {sz}</option>
                     ))}
                   </select>
@@ -971,7 +992,7 @@ export default function App() {
                                 onChange={(e) => handleUpdateRow(item.id, "size", e.target.value)}
                                 className="w-full bg-transparent hover:bg-zinc-100/80 font-bold text-zinc-900 border-none focus:bg-white focus:ring-1 focus:ring-emerald-500 rounded-lg p-1.5 focus:outline-none transition-all cursor-pointer text-center"
                               >
-                                {JERSEY_SIZES.map(sz => (
+                                {activeSizes.map(sz => (
                                   <option key={sz} value={sz}>{sz}</option>
                                 ))}
                               </select>

@@ -20,6 +20,12 @@ export interface SPKConfig {
 
 export const JERSEY_SIZES = [
   "Children",
+  "XS Anak",
+  "S Anak",
+  "M Anak",
+  "L Anak",
+  "XL Anak",
+  "XXL Anak",
   "XS",
   "S",
   "M",

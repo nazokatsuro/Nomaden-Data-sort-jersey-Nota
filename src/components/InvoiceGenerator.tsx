@@ -36,7 +36,7 @@ import { InvoiceData, InvoiceItem } from "../types";
 // Constant Defaults
 const DEFAULT_SHOP_INFO = {
   vendorName: "NOMADEN APPAREL",
-  vendorAddress: "Komp.Taman Bunga, Sukamukti, Kec. Katapang, Kabupaten Bandung, Jawa Barat 40921",
+  vendorAddress: "Komp.Taman Bunga No.2 Blok M1, Sukamukti, Kec. Katapang, Kabupaten Bandung, Jawa Barat 40921, Indonesia",
   vendorPhone: "0851-6666-4161",
   vendorInstagram: "nomadenapparel",
   vendorWebsite: "www.nomadenapparel.com"
